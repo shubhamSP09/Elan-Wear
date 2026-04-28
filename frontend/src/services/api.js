@@ -1,10 +1,10 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: "http://localhost:8080",
 });
 
-// Common Authorization Header
+// ✅ Common Authorization Header
 export const header = () => ({
   headers: {
     Authorization: `Bearer ${localStorage.getItem("token")}`,

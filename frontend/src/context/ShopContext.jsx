@@ -354,6 +354,34 @@ const ShopContextProvider = (props) => {
     }
   };
 
+  // ------------------ ORDERS ------------------
+  const getUserOrders = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) return [];
+
+      const response = await API.post(
+        "/api/order/userorders",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (response.data.success) {
+        return response.data.orders;
+      }
+
+      return [];
+    } catch (error) {
+      console.log(error);
+      return [];
+    }
+  };
+
   // ------------------ LOAD PRODUCTS ------------------
   useEffect(() => {
     getProductData();
@@ -389,6 +417,7 @@ const ShopContextProvider = (props) => {
     logout,
     getAccountDetails,
     updateProfile,
+    getUserOrders,
     navigate,
     token,
     setToken,
