@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
 
@@ -7,9 +7,11 @@ const Login = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false); // loading state
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true); // start loading
 
     try {
       const response = await login(email, password);
@@ -21,6 +23,8 @@ const Login = () => {
       }
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false); // stop loading
     }
   };
 
@@ -50,18 +54,28 @@ const Login = () => {
 
           <button
             type="submit"
-            className="bg-gray-900 text-white py-3 rounded-md"
+            disabled={loading}
+            className="bg-gray-900 text-white py-3 rounded-md hover:bg-gray-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <p
-          className="text-sm mt-4 text-center cursor-pointer text-gray-600"
-          onClick={() => navigate("/register")}
-        >
-          Create new account
-        </p>
+        {/* Both links centered */}
+        <div className="mt-6 flex items-center justify-between text-sm">
+          <p
+            className="cursor-pointer text-gray-600 hover:underline"
+            onClick={() => navigate("/forgot-password")}
+          >
+            Forgot Password?
+          </p>
+          <p
+            className="cursor-pointer text-gray-600 hover:underline"
+            onClick={() => navigate("/register")}
+          >
+            Create new account
+          </p>
+        </div>
       </div>
     </div>
   );

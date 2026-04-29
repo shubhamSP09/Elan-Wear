@@ -10,7 +10,8 @@ import RelatedProduct from "../components/RelatedProduct";
 
 const Product = () => {
   const { id } = useParams();
-  const { products, currency, addToCart } = useContext(ShopContext);
+  const { products, currency, addToCart, token, navigate } =
+    useContext(ShopContext); // added token & navigate
   const [productData, setProductData] = useState(false);
   const [image, setImage] = useState("");
   const [size, setSize] = useState([]);
@@ -21,12 +22,27 @@ const Product = () => {
 
   useEffect(() => {
     const product = products.find((item) => item._id === id);
-
     if (product) {
       setProductData(product);
       setImage(product.image[0]);
     }
   }, [id, products]);
+
+  // Handle add to cart with login check
+  const handleAddToCart = () => {
+    if (!token) {
+      // Option 1: Show a toast message and redirect
+      // toast.error("Please login to add items to cart");
+      navigate("/login");
+      return;
+    }
+    if (!size) {
+      // Optional: show error if no size selected
+      alert("Please select a size");
+      return;
+    }
+    addToCart(productData._id, size);
+  };
 
   return productData ? (
     <div>
@@ -39,9 +55,7 @@ const Product = () => {
               <div className="flex sm:flex-col overflow-x-auto sm:overflow-y-auto sm:max-h-[500px] gap-3 sm:gap-4 sm:w-24">
                 {productData.image.map((item, index) => (
                   <img
-                    onClick={() => {
-                      setImage(item);
-                    }}
+                    onClick={() => setImage(item)}
                     src={item}
                     alt=""
                     key={index}
@@ -55,7 +69,6 @@ const Product = () => {
               </div>
 
               <div className="flex-1 relative">
-                {/* Bestseller Badge - Only shown when bestseller is true */}
                 {productData.bestseller && (
                   <div className="absolute top-4 left-4 z-10">
                     <span className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-md text-sm font-bold flex items-center gap-1 shadow-md">
@@ -64,7 +77,6 @@ const Product = () => {
                     </span>
                   </div>
                 )}
-
                 <div className="bg-gray-50 rounded-lg p-4">
                   <img
                     src={image}
@@ -122,14 +134,22 @@ const Product = () => {
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                addToCart(productData._id, size);
-              }}
-              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-200 mb-8"
-            >
-              ADD TO CART
-            </button>
+            {/* Conditional button based on login status */}
+            {!token ? (
+              <button
+                onClick={() => navigate("/login")}
+                className="w-full sm:w-auto bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-200 mb-8"
+              >
+                Please Login to Add to Cart
+              </button>
+            ) : (
+              <button
+                onClick={handleAddToCart}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-200 mb-8"
+              >
+                ADD TO CART
+              </button>
+            )}
 
             {/* Shipping & Return Info */}
             <div className="border-t pt-6 mt-6">

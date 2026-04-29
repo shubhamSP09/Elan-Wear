@@ -92,6 +92,39 @@ const ShopContextProvider = (props) => {
     }
   };
 
+  const forgotPassword = async (email) => {
+    try {
+      const response = await API.post("/api/user/forgot-password", { email });
+      return response.data;
+    } catch (error) {
+      return error.response?.data;
+    }
+  };
+
+  const verifyResetOtp = async (email, otp) => {
+    try {
+      const response = await API.post("/api/user/verify-reset-otp", {
+        email,
+        otp,
+      });
+      return response.data;
+    } catch (error) {
+      return error.response?.data;
+    }
+  };
+
+  const resetPassword = async (email, newPassword) => {
+    try {
+      const response = await API.post("/api/user/reset-password", {
+        email,
+        newPassword,
+      });
+      return response.data;
+    } catch (error) {
+      return error.response?.data;
+    }
+  };
+
   // ------------------ ADD TO CART ------------------
   const getAccountDetails = async () => {
     try {
@@ -414,6 +447,9 @@ const ShopContextProvider = (props) => {
     login,
     verifyEmail,
     resendOtp,
+    forgotPassword,
+    verifyResetOtp,
+    resetPassword,
     logout,
     getAccountDetails,
     updateProfile,

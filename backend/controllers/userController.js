@@ -10,7 +10,6 @@ const createToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 };
 
-// ================= LOGIN =================
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -56,7 +55,6 @@ export const loginUser = async (req, res) => {
   }
 };
 
-// ================= REGISTER =================
 export const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -133,7 +131,6 @@ export const registerUser = async (req, res) => {
   }
 };
 
-// ================= VERIFY EMAIL =================
 export const verifyEmail = async (req, res) => {
   try {
     const { otp } = req.body;
@@ -232,6 +229,149 @@ export const resendOTP = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = req.body.email?.toLowerCase().trim();
+
+    const user = await userModel.findOne({ email });
+
+    // avoid revealing user existence (recommended)
+    if (!user) {
+      return res.status(200).json({
+        success: true,
+        message: "If email exists, OTP has been sent",
+      });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
+
+    user.resetOtp = otp;
+    user.resetOtpExpireAt = otpExpire;
+    user.isOtpVerified = false;
+
+    await user.save();
+
+    try {
+      await sendGmail(
+        email,
+        "Verify your account",
+        "",
+        getVerificationEmailTemplate(otp),
+      );
+    } catch (err) {
+      console.log("Email error:", err.message);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "OTP sent to email",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const verifyResetOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    const user = await userModel.findOne({
+      email: email?.toLowerCase().trim(),
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (!user.resetOtp || !user.resetOtpExpireAt) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP not generated",
+      });
+    }
+
+    if (user.resetOtp !== otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid OTP",
+      });
+    }
+
+    if (user.resetOtpExpireAt < Date.now()) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP expired",
+      });
+    }
+
+    user.isOtpVerified = true;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "OTP verified successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+
+    const user = await userModel.findOne({
+      email: email?.toLowerCase().trim(),
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (!user.isOtpVerified) {
+      return res.status(400).json({
+        success: false,
+        message: "OTP not verified",
+      });
+    }
+
+    const hashedPassword = await bcryptjs.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+
+    // cleanup reset fields
+    user.resetOtp = "";
+    user.resetOtpExpireAt = null;
+    user.isOtpVerified = false;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successful",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 

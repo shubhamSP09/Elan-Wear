@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
 
@@ -8,9 +8,12 @@ const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false); // loading state
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setLoading(true); // start loading
+
     try {
       const response = await register(name, email, password);
       if (response.success) {
@@ -21,6 +24,8 @@ const Register = () => {
       }
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false); // stop loading
     }
   };
 
@@ -59,9 +64,10 @@ const Register = () => {
 
           <button
             type="submit"
-            className="bg-gray-900 text-white py-3 rounded-md"
+            disabled={loading}
+            className="bg-gray-900 text-white py-3 rounded-md hover:bg-gray-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Register
+            {loading ? "Registering..." : "Register"}
           </button>
         </form>
 

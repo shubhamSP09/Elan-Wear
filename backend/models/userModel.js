@@ -20,17 +20,36 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+
     isAccountVerified: {
       type: Boolean,
       default: false,
     },
+
     verifyOtp: {
       type: String,
-      default: false,
+      default: "",
     },
+
     verifyOtpExpireAt: {
       type: Date,
     },
+
+    // 🔐 Forgot password fields
+    resetOtp: {
+      type: String,
+      default: "",
+    },
+
+    resetOtpExpireAt: {
+      type: Date,
+    },
+
+    isOtpVerified: {
+      type: Boolean,
+      default: false,
+    },
+
     cartData: {
       type: Object,
       default: {},
@@ -39,6 +58,6 @@ const userSchema = new mongoose.Schema(
   { minimize: false },
 );
 
-const userModel = mongoose.model.user || mongoose.model("user", userSchema);
+const userModel = mongoose.models.user || mongoose.model("user", userSchema);
 
 export default userModel;
