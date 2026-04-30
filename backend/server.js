@@ -8,6 +8,7 @@ import productRoute from "./routes/productRoute.js";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoutes.js";
 import adminRouter from "./routes/dashboardRouth.js";
+import newsletterRouter from "./routes/newsletterRoute.js";
 //App config------------------------
 
 const app = express();
@@ -27,6 +28,7 @@ app.use("/api/product", productRoute);
 app.use("/api/cart", cartRouter);
 app.use("/api/order", orderRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/newsletter", newsletterRouter);
 
 app.get("/", (req, res) => {
   res.send("API IS WORKING");

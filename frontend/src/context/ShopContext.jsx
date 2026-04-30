@@ -166,6 +166,14 @@ const ShopContextProvider = (props) => {
     }
   };
 
+  const subscribeNewsletter = async (email) => {
+    try {
+      const response = await API.post("/api/newsletter/subscribe", { email });
+      return response.data;
+    } catch (error) {
+      return error.response?.data;
+    }
+  };
   // ------------------ ADD TO CART ------------------
   const addToCart = async (id, size) => {
     if (!size) {
@@ -450,6 +458,7 @@ const ShopContextProvider = (props) => {
     forgotPassword,
     verifyResetOtp,
     resetPassword,
+    subscribeNewsletter,
     logout,
     getAccountDetails,
     updateProfile,
